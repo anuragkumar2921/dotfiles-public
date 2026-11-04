@@ -52,3 +52,6 @@ export PATH="$DOTNET_ROOT:$PATH"
 
 # Add .local bin to PATH
 export PATH="$HOME/.local/bin:$PATH"
+
+
+export LG_CONFIG_FILE="$HOME/.config/lazygit/config.yaml"
