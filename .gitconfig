@@ -1,0 +1,14 @@
+[core]
+    pager = delta
+
+[delta]
+    navigate = true
+    dark = true
+    line-numbers = true
+
+[interactive]
+    diffFilter = delta --color-only
+
+[merge]
+    conflictStyle = zdiff3
+
