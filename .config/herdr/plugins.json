@@ -1,0 +1,232 @@
+[
+  {
+    "plugin_id": "herdr-last",
+    "name": "herdr-last",
+    "version": "0.1.0",
+    "min_herdr_version": "0.7.0",
+    "description": "Plugin to toggle back to the previously active tab or workspace in Herdr",
+    "manifest_path": "/Users/anuragkumar/dotfiles/.config/herdr/plugins/github-installations/herdr-last-f12265159349/14291-0/checkout/herdr-plugin.toml",
+    "plugin_root": "/Users/anuragkumar/dotfiles/.config/herdr/plugins/github-installations/herdr-last-f12265159349/14291-0/checkout",
+    "enabled": true,
+    "platforms": [
+      "linux",
+      "macos"
+    ],
+    "build": [
+      {
+        "platforms": [
+          "linux",
+          "macos"
+        ],
+        "command": [
+          "bash",
+          "scripts/install.sh"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "toggle-tab",
+        "title": "Toggle Last Tab",
+        "command": [
+          "./bin/herdr-last",
+          "toggle-tab"
+        ]
+      },
+      {
+        "id": "toggle-workspace",
+        "title": "Toggle Last Workspace",
+        "command": [
+          "./bin/herdr-last",
+          "toggle-workspace"
+        ]
+      }
+    ],
+    "events": [
+      {
+        "on": "tab.focused",
+        "command": [
+          "./bin/herdr-last",
+          "event",
+          "tab.focused"
+        ]
+      },
+      {
+        "on": "workspace.focused",
+        "command": [
+          "./bin/herdr-last",
+          "event",
+          "workspace.focused"
+        ]
+      }
+    ],
+    "source": {
+      "kind": "github",
+      "owner": "lmilojevicc",
+      "repo": "herdr-last",
+      "resolved_commit": "31cafc18cf723356e1f2f7e5e38c6715feb2732d",
+      "managed_path": "/Users/anuragkumar/.config/herdr/plugins/github-installations/herdr-last-f12265159349/14291-0/checkout",
+      "installed_unix_ms": 1794038401763
+    }
+  },
+  {
+    "plugin_id": "sessionizer",
+    "name": "Sessionizer",
+    "version": "0.11.0",
+    "min_herdr_version": "0.7.4",
+    "description": "Inspired by ThePrimeagen's tmux-sessionizer: fuzzy pickers to open projects and Git worktrees into Herdr workspaces.",
+    "manifest_path": "/Users/anuragkumar/dotfiles/.config/herdr/plugins/github-installations/sessionizer-66e03d1ff740/70561-0/checkout/herdr-plugin.toml",
+    "plugin_root": "/Users/anuragkumar/dotfiles/.config/herdr/plugins/github-installations/sessionizer-66e03d1ff740/70561-0/checkout",
+    "enabled": true,
+    "platforms": [
+      "macos",
+      "linux"
+    ],
+    "build": [
+      {
+        "command": [
+          "bun",
+          "install",
+          "--frozen-lockfile"
+        ]
+      },
+      {
+        "command": [
+          "bun",
+          "run",
+          "build"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "close",
+        "title": "Close workspaces",
+        "command": [
+          "./dist/sessionizer",
+          "close"
+        ]
+      },
+      {
+        "id": "open",
+        "title": "Open sessionizer",
+        "command": [
+          "./dist/sessionizer",
+          "open"
+        ]
+      },
+      {
+        "id": "worktree-open",
+        "title": "Open worktree",
+        "command": [
+          "./dist/sessionizer",
+          "worktree-open"
+        ]
+      }
+    ],
+    "panes": [
+      {
+        "id": "close",
+        "title": "Close workspaces",
+        "placement": "overlay",
+        "command": [
+          "./dist/sessionizer",
+          "close-flow"
+        ]
+      },
+      {
+        "id": "sessionizer",
+        "title": "Sessionizer",
+        "placement": "overlay",
+        "command": [
+          "./dist/sessionizer",
+          "sessionizer"
+        ]
+      },
+      {
+        "id": "worktree",
+        "title": "Worktree",
+        "placement": "overlay",
+        "command": [
+          "./dist/sessionizer",
+          "worktree"
+        ]
+      }
+    ],
+    "source": {
+      "kind": "github",
+      "owner": "andrewchng",
+      "repo": "herdr-sessionizer",
+      "resolved_commit": "fd126c27e3bf26bf75990a1949f3afa05c7ec7bc",
+      "managed_path": "/Users/anuragkumar/.config/herdr/plugins/github-installations/sessionizer-66e03d1ff740/70561-0/checkout",
+      "installed_unix_ms": 1794044596050
+    }
+  },
+  {
+    "plugin_id": "vim-herdr-navigation",
+    "name": "Vim Herdr Navigation",
+    "version": "0.1.0",
+    "min_herdr_version": "0.7.0",
+    "description": "Seamless Ctrl+h/j/k/l navigation across herdr panes and Vim/Neovim splits",
+    "manifest_path": "/Users/anuragkumar/github/vim-herdr-navigation/herdr-plugin.toml",
+    "plugin_root": "/Users/anuragkumar/github/vim-herdr-navigation",
+    "enabled": true,
+    "platforms": [
+      "linux",
+      "macos"
+    ],
+    "actions": [
+      {
+        "id": "down",
+        "title": "Navigate down (Vim/herdr)",
+        "contexts": [
+          "global"
+        ],
+        "command": [
+          "bash",
+          "navigate.sh",
+          "down"
+        ]
+      },
+      {
+        "id": "left",
+        "title": "Navigate left (Vim/herdr)",
+        "contexts": [
+          "global"
+        ],
+        "command": [
+          "bash",
+          "navigate.sh",
+          "left"
+        ]
+      },
+      {
+        "id": "right",
+        "title": "Navigate right (Vim/herdr)",
+        "contexts": [
+          "global"
+        ],
+        "command": [
+          "bash",
+          "navigate.sh",
+          "right"
+        ]
+      },
+      {
+        "id": "up",
+        "title": "Navigate up (Vim/herdr)",
+        "contexts": [
+          "global"
+        ],
+        "command": [
+          "bash",
+          "navigate.sh",
+          "up"
+        ]
+      }
+    ],
+    "source": {
+      "kind": "local"
+    }
+  }
+]

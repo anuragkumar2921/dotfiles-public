@@ -1,0 +1,124 @@
+onboarding = false
+
+[keys]
+prefix = "ctrl+a"
+copy_mode = "prefix+v"
+split_vertical = "prefix+|"
+split_horizontal = "prefix+_"
+rename_tab = "prefix+comma"
+# Reload settings
+reload_config = "prefix+r"
+zoom = "prefix+m"
+
+# Workspace switching
+previous_workspace = ["prefix+["]
+next_workspace = ["prefix+]"]
+
+navigate_workspace_up = "k"
+navigate_workspace_down = "j"
+navigate_pane_right = ""
+navigate_pane_left = ""
+navigate_pane_up = ""
+navigate_pane_down = ""
+goto = "prefix+u"
+previous_agent = "prefix+shift+p"
+next_agent = "prefix+shift+n"
+
+toggle_sidebar = "prefix+s"
+
+# tab switching
+previous_tab = "prefix+b"
+next_tab = "prefix+n"
+
+
+# Open current directory
+[[keys.command]]
+key = "prefix+f"
+type = "shell"
+command = 'open "$HERDR_ACTIVE_PANE_CWD"'
+
+# Display lazygit
+[[keys.command]]
+key = "prefix+g"
+type = "pane"
+command = 'cd "$HERDR_ACTIVE_PANE_CWD" && lazygit'
+
+
+
+# Move the current workspace up/down
+[[keys.command]]
+key = "ctrl+shift+up"
+type = "shell"
+command = '"$HOME/bin/herdr-move-workspace" up'
+
+[[keys.command]]
+key = "ctrl+shift+down"
+type = "shell"
+command = '"$HOME/bin/herdr-move-workspace" down'
+
+
+[[keys.command]]
+key = "prefix+enter"
+type = "plugin_action"
+command = "herdr-last.toggle-workspace"
+description = "Toggle to last workspace"
+
+[[keys.command]]
+key = "prefix+space"
+type = "plugin_action"
+command = "herdr-last.toggle-tab"
+description = "Toggle to last tab"
+
+[experimental]
+pane_history = true
+
+[[keys.command]]
+key = "prefix+o"
+type = "plugin_action"
+command = "sessionizer.open"
+description = "open project workspace"
+
+[[keys.command]]
+key = "prefix+z"
+type = "plugin_action"
+command = "sessionizer.worktree-open"
+description = "open worktree workspace"
+
+
+[ui]
+pane_gaps = false
+pane_outer_borders = false
+hide_tab_bar_when_single_tab = true
+sidebar_start_collapsed = true
+tab_bar_position = "bottom"
+sidebar_collapsed_mode = "hidden"
+copy_on_select = true
+
+window_title = "{workspace}: {terminal_title}"
+
+status_indicators = "symbols"
+[ui.sidebar.agents.rows_by_agent]
+opencode = [["state_icon", "machine", "workspace", "tab"], ["terminal_title_stripped"]]
+
+
+
+
+[[keys.command]]
+key = "ctrl+h"
+type = "plugin_action"
+command = "vim-herdr-navigation.left"
+
+[[keys.command]]
+key = "ctrl+j"
+type = "plugin_action"
+command = "vim-herdr-navigation.down"
+
+[[keys.command]]
+key = "ctrl+k"
+type = "plugin_action"
+command = "vim-herdr-navigation.up"
+
+[[keys.command]]
+key = "ctrl+l"
+type = "plugin_action"
+command = "vim-herdr-navigation.right"
