@@ -9,6 +9,11 @@ return {
 			},
 		},
 		servers = {
+			sourcekit = {
+				mason = false,
+				cmd = { "xcrun", "sourcekit-lsp" },
+				filetypes = { "swift" },
+			},
 			gopls = {
 				settings = {
 					gopls = {

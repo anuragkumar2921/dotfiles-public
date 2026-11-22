@@ -94,6 +94,8 @@ tab_bar_position = "bottom"
 sidebar_collapsed_mode = "hidden"
 copy_on_select = true
 
+mouse_capture = false
+
 window_title = "{workspace}: {terminal_title}"
 
 status_indicators = "symbols"

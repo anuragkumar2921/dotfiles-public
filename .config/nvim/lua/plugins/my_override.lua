@@ -29,4 +29,10 @@ return {
 			return "LazyFile"
 		end,
 	},
+	{
+		"folke/flash.nvim",
+		event = function()
+			return "LazyFile"
+		end,
+	},
 }

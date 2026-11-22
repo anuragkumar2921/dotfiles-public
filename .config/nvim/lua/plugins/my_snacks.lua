@@ -39,13 +39,40 @@ return {
 			picker = {
 				hidden = true,
 				sources = {
+					grep = {
+						hidden = true,
+						ignored = false,
+						layout = {
+							preset = "default",
+							layout = {
+								height = 0.6,
+								width = 0.7,
+								max_width = 120,
+							},
+						},
+					},
 					files = {
 						hidden = true,
 						ignored = false,
+						layout = {
+							preset = "default",
+							preview = false,
+							layout = {
+								height = 0.6,
+								width = 0.7,
+								max_width = 80,
+							},
+						},
 					},
 					explorer = {
 						layout = {
 							auto_hide = { "input" },
+						},
+					},
+					buffers = {
+						layout = {
+							preset = "ivy",
+							preview = false,
 						},
 					},
 				},
@@ -67,6 +94,7 @@ return {
 			image = {
 				enabled = true,
 				doc = {
+					enabled = false,
 					inline = false,
 					float = true,
 					max_width = 80,
@@ -74,5 +102,17 @@ return {
 				},
 			},
 		},
+		config = function(_, opts)
+			require("snacks").setup(opts)
+			vim.api.nvim_create_autocmd("FileType", {
+				pattern = "markdown",
+				callback = function(args)
+					if vim.b[args.buf].snacks_image_attached then
+						return
+					end
+					require("snacks").image.doc.attach(args.buf)
+				end,
+			})
+		end,
 	},
 }

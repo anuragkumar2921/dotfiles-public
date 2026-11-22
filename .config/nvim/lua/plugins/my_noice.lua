@@ -52,12 +52,12 @@ return {
 			},
 		})
 
-		opts.cmdline = {
-			enabled = false,
-		}
-		opts.messages = {
-			enabled = false,
-		}
+		-- opts.cmdline = {
+		-- 	enabled = false,
+		-- }
+		-- opts.messages = {
+		-- 	enabled = false,
+		-- }
 		opts.views = {
 			mini = {
 				position = {

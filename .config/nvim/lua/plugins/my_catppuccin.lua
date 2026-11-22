@@ -2,7 +2,7 @@ return {
 	"catppuccin/nvim",
 	name = "catppuccin",
 	opts = {
-		flavour = "mocha",
+		flavour = "macchiato",
 		transparent_background = true,
 		float = {
 			transparent = true,

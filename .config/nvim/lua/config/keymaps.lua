@@ -104,7 +104,7 @@ end, { desc = "Toggle strikethrough (line or selection)" })
 vim.keymap.set("n", "<S-h>", "<Nop>", { noremap = true })
 vim.keymap.set("n", "<S-l>", "<Nop>", { noremap = true })
 vim.keymap.set("n", "<leader>,", "<Nop>", { noremap = true })
-vim.keymap.set({ "n", "x" }, "s", "<Nop>", { noremap = true, silent = true })
+-- vim.keymap.set({ "n", "x" }, "s", "<Nop>", { noremap = true, silent = true })
 
 -- setting default terminal keymaps
 vim.keymap.set({ "n", "t" }, "<c-_>", function()
@@ -162,3 +162,30 @@ local window_cmds = {
 for key, desc in pairs(window_cmds) do
 	vim.keymap.set("n", "<leader>w" .. key, "<C-w>" .. key, { desc = desc })
 end
+
+vim.keymap.set("n", "<leader>mv", function()
+	vim.notify("Syncing vault...", vim.log.levels.INFO)
+	local output = {}
+	vim.fn.jobstart("vault-sync", {
+		stdout_buffered = true,
+		stderr_buffered = true,
+
+		on_stdout = function(_, data)
+			if data then
+				vim.list_extend(output, data)
+			end
+		end,
+		on_stderr = function(_, data)
+			if data then
+				vim.list_extend(output, data)
+			end
+		end,
+		on_exit = function(_, exit_code)
+			if exit_code == 0 then
+				vim.notify("Vault synced successfully", vim.log.levels.INFO)
+			else
+				vim.notify("Vault sync failed\n" .. table.concat(output, "\n"), vim.log.levels.ERROR)
+			end
+		end,
+	})
+end, { desc = "Sync Obsidian vault (async)" })

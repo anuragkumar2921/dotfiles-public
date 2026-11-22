@@ -21,7 +21,7 @@ return {
 	},
 	{
 		"folke/flash.nvim",
-		enabled = false,
+		enabled = true,
 	},
 	{
 		"nvim-lualine/lualine.nvim",
@@ -33,10 +33,6 @@ return {
 	},
 	{
 		"MagicDuck/grug-far.nvim",
-		enabled = false,
-	},
-	{
-		"folke/which-key.nvim",
 		enabled = false,
 	},
 }
