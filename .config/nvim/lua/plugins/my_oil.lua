@@ -1,5 +1,8 @@
 return {
-	"stevearc/oil.nvim",
+	-- Using fork with fix for https://github.com/stevearc/oil.nvim/issues/632
+	-- Revert to "stevearc/oil.nvim" once PR #769 is merged
+	"FelipeSharkao/oil.nvim",
+	branch = "fix/632",
 	opts = {
 		columns = {
 			"icon",
