@@ -1,0 +1,21 @@
+# Worktrunk user config
+# Each worktree gets its own kitty session via ~/.config/kitty/scripts/kitty-wt-session.sh
+
+[switch]
+cd = false # the kitty session is where you land; the current shell stays put
+
+# Runs on every switch: new worktree, existing worktree, or staying on current
+[post-switch]
+kitty = "bash ~/.config/kitty/scripts/kitty-wt-session.sh open {{ worktree_path }} wt-{{ repo }}-{{ branch | sanitize }}"
+
+# Runs after wt remove (and the cleanup wt merge does)
+[post-remove]
+kitty = "bash ~/.config/kitty/scripts/kitty-wt-session.sh close wt-{{ repo }}-{{ branch | sanitize }}"
+
+# Runs once in each NEW worktree, before post-switch opens the kitty session (blocking).
+# 1. all repos, fresh branch: use origin/<branch> if it exists (and track it),
+#    otherwise fast-forward to the latest origin/<default branch>
+# 2. poetry projects only: venv + poetry install (Go etc. skip this)
+# Both steps live in one script so they run in order (the pull can change poetry.lock).
+[pre-start]
+setup = "bash ~/.config/worktrunk/pre-start.sh {{ default_branch }} {{ branch }}"

@@ -52,6 +52,14 @@ return {
 						},
 					},
 					files = {
+						layout = {
+							preview = false,
+							layout = {
+								height = 0.6,
+								width = 0.4,
+								min_width = 80,
+							},
+						},
 						hidden = true,
 						ignored = false,
 						layout = {
@@ -64,7 +72,18 @@ return {
 							},
 						},
 					},
+					buffers = {
+						layout = {
+							preview = false,
+							preset = "ivy",
+							layout = {
+								height = 0.3,
+							},
+						},
+					},
 					explorer = {
+						hidden = true,
+						ignored = true,
 						layout = {
 							auto_hide = { "input" },
 						},

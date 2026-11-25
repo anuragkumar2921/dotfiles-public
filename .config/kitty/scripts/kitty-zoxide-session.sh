@@ -206,7 +206,7 @@ collect_ssh_config_files() {
         # Split into words first and expand a leading ~ per pattern: with
         # nullglob set, glob expansion would otherwise discard "~" patterns
         # before the tilde ever gets replaced.
-        read -ra pats <<< "$includes"
+        read -ra pats <<<"$includes"
         for pattern in "${pats[@]/#~/$HOME}"; do
           for match in $pattern; do
             if [[ -f "$match" ]]; then
@@ -300,7 +300,7 @@ focus_or_launch_dir() {
   session_file="${session_dir}/${session_name}.kitty-session"
 
   cat >"$session_file" <<EOF
-layout tall
+layout grid
 cd ${selected_real}
 launch --title "${base}"
 focus
@@ -324,7 +324,7 @@ focus_or_launch_ssh() {
 
   # SSH sessions intentionally skip zoxide path logic and just run ssh <host>.
   cat >"$session_file" <<EOF
-layout tall
+layout grid
 launch --title "ssh-${host}" ssh ${host}
 focus
 focus_os_window

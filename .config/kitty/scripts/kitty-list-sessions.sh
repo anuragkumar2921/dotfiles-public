@@ -256,7 +256,9 @@ while true; do
   fi
 
   if [[ "$key" == "enter" ]]; then
-    "$kitty_bin" @ --to "${sock}" action goto_session "$selected_title"
+    # switch_session.py instead of goto_session: lands on the pane you last
+    # used in that session, even one that belongs to no session
+    "$kitty_bin" @ --to "${sock}" action kitten switch_session.py "$selected_title"
     exit 0
   fi
 

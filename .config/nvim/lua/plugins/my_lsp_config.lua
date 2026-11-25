@@ -17,7 +17,7 @@ return {
 			gopls = {
 				settings = {
 					gopls = {
-						buildFlags = { "-tags=wireinject,!wireinject" },
+						buildFlags = { "-tags=wireinject,!wireinject,integration" },
 						analyses = {
 							ST1000 = false, -- Disable package comment check
 						},
