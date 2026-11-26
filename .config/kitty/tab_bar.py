@@ -19,13 +19,14 @@ SPINNER = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
 BLOCKED = "◆◆◆◆◇◇◇◇"  # slow pulse
 STATIC = {"done": "✓", "error": "✗"}
 IDLE_PANE = "✳"  # idle pane, only shown next to another pane that isn't idle
+ZOOMED = "\ueb81"  # nf-fa-expand, after the title while a pane is zoomed (prefix+m)
 URGENCY = ("blocked", "error", "working", "done")
 ANIMATED = {"working", "blocked"}
 
 # Logo after the title of a tab running one of these programs.
 program_glyphs = {
     # exe: (glyph, color)
-    "claude": ("✳", "_d97757"),  # ✳ in Claude orange
+    "claude": (" ", "_d97757"),  # ✳ in Claude orange
     "opencode": ("\uf44f", "_8aadf4"),  # opencode
     "ocv": ("\uf44f", "_8aadf4"),  # opencode
     "nvim": ("", "_57a143"),  # nf-linux-neovim
@@ -169,11 +170,13 @@ def watch_programs(timer_id=None) -> None:
     for os_window_id, tm in boss.os_window_map.items():
         try:
             programs = tuple((t.id, current_program(t)) for t in tm)
+            # zoom state too, so the zoom icon shows up even if kitty doesn't redraw
+            snapshot = (programs, tuple(is_zoomed(t) for t in tm))
         except Exception:
             continue
         seen.update(programs)
-        if _last_programs.get(os_window_id) != programs:
-            _last_programs[os_window_id] = programs
+        if _last_programs.get(os_window_id) != snapshot:
+            _last_programs[os_window_id] = snapshot
             _program_by_tab.update(programs)
             tm.mark_tab_bar_dirty()
     for tab_id in set(_program_by_tab) - set(seen):  # closed tabs
@@ -189,6 +192,19 @@ if _old is not None:
 _kboss._program_watch_timer = add_timer(watch_programs, PROGRAM_CHECK_INTERVAL, True)
 
 
+def is_zoomed(tab) -> bool:
+    # Stack layout with more than one pane: one is zoomed, the others hidden.
+    # Groups, not windows: an overlay (lazygit, pickers) shares its pane's group.
+    # Not while prefix+g lazygit has switched the tab to stack to fill it: its
+    # overlay sets the lazygit_fullscreen user var (lazygit-fullscreen.sh)
+    try:
+        if tab.current_layout.name != "stack" or tab.windows.num_groups < 2:
+            return False
+        return not any(w.user_vars.get("lazygit_fullscreen") for w in tab)
+    except Exception:
+        return False
+
+
 def is_active_tab(tab) -> bool:
     tm = get_boss().os_window_map.get(tab.os_window_id)
     return tm is not None and tm.active_tab is tab
@@ -201,7 +217,8 @@ def draw_title(data: dict) -> str:
         tab = get_boss().tab_for_id(data["tab_id"])
         if tab is None:
             return title
-        return status_prefix(tab) + title + program_glyph(tab, data["fmt"])
+        zoom = f" {ZOOMED}" if is_zoomed(tab) else ""
+        return status_prefix(tab) + title + zoom + program_glyph(tab, data["fmt"])
     except Exception:
         os.makedirs(os.path.dirname(LOG), exist_ok=True)
         with open(LOG, "a") as f:

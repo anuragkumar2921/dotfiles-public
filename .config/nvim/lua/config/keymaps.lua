@@ -192,3 +192,19 @@ end, { desc = "Sync Obsidian vault (async)" })
 vim.keymap.set("n", "<leader>E", function()
 	Snacks.explorer({ cwd = vim.fn.expand("%:p:h") })
 end, { desc = "Explorer at current file's dir" })
+
+-- Copy current file path to system clipboard
+local function copy_path(mod, label)
+	return function()
+		local path = vim.fn.expand(mod)
+		if path == "" then
+			vim.notify("No file path", vim.log.levels.WARN)
+			return
+		end
+		vim.fn.setreg("+", path)
+		vim.notify("Copied " .. label .. ": " .. path)
+	end
+end
+
+vim.keymap.set("n", "<leader>yp", copy_path("%:p", "absolute path"), { desc = "Copy absolute path" })
+vim.keymap.set("n", "<leader>yP", copy_path("%:.", "relative path"), { desc = "Copy relative path" })

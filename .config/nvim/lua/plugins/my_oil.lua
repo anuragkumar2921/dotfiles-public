@@ -16,6 +16,8 @@ return {
 			["J"] = { "actions.preview_scroll_down", mode = "n" },
 			["K"] = { "actions.preview_scroll_up", mode = "n" },
 			["<C-l>"] = false,
+			["gy"] = { "actions.yank_entry", mode = "n", desc = "Copy absolute path" },
+			["gY"] = { "actions.yank_entry", opts = { modify = ":." }, mode = "n", desc = "Copy relative path" },
 		},
 		view_options = {
 			show_hidden = true,
