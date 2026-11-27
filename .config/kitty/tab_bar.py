@@ -224,3 +224,52 @@ def draw_title(data: dict) -> str:
         with open(LOG, "a") as f:
             traceback.print_exc(file=f)
         return title
+
+
+# Session name at the left end of the tab bar. kitty has no hook for this, so
+# wrap TabBar.update_horizontal: kitty lays out and aligns (centers) the tabs
+# as usual, then the label is drawn into the blank cells left of the first tab.
+# Skipped when there is no session or not enough room.
+import kitty.tab_bar as _ktb
+from kitty.fast_data_types import wcswidth
+
+SESSION_ICON = "\uebc8"  # nf-cod-terminal_tmux
+SESSION_FG = 0xB7BDF8  # Macchiato mauve
+
+_orig_update_horizontal = getattr(
+    _ktb.TabBar, "_orig_update_horizontal", _ktb.TabBar.update_horizontal
+)
+_ktb.TabBar._orig_update_horizontal = _orig_update_horizontal
+
+
+def draw_session_label(tab_bar, data) -> None:
+    active = next((t for t in data if t.is_active), None)
+    name = active.active_session_name if active else ""
+    if not name:
+        return
+    label = f" {SESSION_ICON}  {name} "
+    s = tab_bar.screen
+    first_tab_x = tab_bar.tab_extents[0].x.start if tab_bar.tab_extents else s.columns
+    if wcswidth(label) >= first_tab_x:  # would run into the tabs
+        return
+    s.cursor.x = 0
+    s.cursor.fg = _ktb.as_rgb(SESSION_FG)
+    s.cursor.bg = 0
+    s.cursor.bold, s.cursor.italic = True, False
+    s.draw(label)
+    s.cursor.fg = s.cursor.bg = 0
+    s.cursor.bold = False
+
+
+def update_horizontal(self, data):
+    ans = _orig_update_horizontal(self, data)
+    try:
+        draw_session_label(self, data)
+    except Exception:
+        os.makedirs(os.path.dirname(LOG), exist_ok=True)
+        with open(LOG, "a") as f:
+            traceback.print_exc(file=f)
+    return ans
+
+
+_ktb.TabBar.update_horizontal = update_horizontal

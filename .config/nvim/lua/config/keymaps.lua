@@ -189,9 +189,6 @@ vim.keymap.set("n", "<leader>mv", function()
 		end,
 	})
 end, { desc = "Sync Obsidian vault (async)" })
-vim.keymap.set("n", "<leader>E", function()
-	Snacks.explorer({ cwd = vim.fn.expand("%:p:h") })
-end, { desc = "Explorer at current file's dir" })
 
 -- Copy current file path to system clipboard
 local function copy_path(mod, label)

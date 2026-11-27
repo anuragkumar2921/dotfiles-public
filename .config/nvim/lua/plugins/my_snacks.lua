@@ -1,6 +1,12 @@
 return {
 	{
 		"folke/snacks.nvim",
+		keys = {
+			-- <space><space> searches cwd, <space>ff searches the detected root dir
+			{ "<leader><space>", LazyVim.pick("files", { root = false }), desc = "Find Files (cwd)" },
+			{ "<leader>ff", LazyVim.pick("files"), desc = "Find Files (Root Dir)" },
+			{ "<leader>fF", false },
+		},
 		opts = {
 			dashboard = {
 				preset = {
