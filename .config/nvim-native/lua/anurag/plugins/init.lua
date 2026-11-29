@@ -59,7 +59,6 @@ vim.pack.add({
   { src = gh("folke/which-key.nvim") },
   { src = gh("rachartier/tiny-cmdline.nvim") }, -- centred command line on top of ui2
   -- Navigation
-  { src = gh("knubie/vim-kitty-navigator") },
   { src = gh("folke/snacks.nvim") },
   -- Fork with the fix for stevearc/oil.nvim#632; back to upstream once PR #769 merges.
   { src = gh("FelipeSharkao/oil.nvim"), name = "oil.nvim", version = "fix/632" },
@@ -109,6 +108,10 @@ vim.pack.add({
   { src = gh("kawre/leetcode.nvim") },
   { src = gh("MunifTanjim/nui.nvim") }, -- leetcode.nvim UI dependency
 })
+
+-- Installed and tracked like the rest, but not loaded at startup: its plugin/ file
+-- runs `kitten @` synchronously (~18 ms). editor.lua loads it on the first <C-h/j/k/l>.
+vim.pack.add({ { src = gh("knubie/vim-kitty-navigator") } }, { load = function() end })
 
 -- ── Area files, in a fixed order ──
 for _, area in ipairs({ "ui", "snacks", "editor", "lsp", "treesitter", "markdown", "debug", "lang" }) do

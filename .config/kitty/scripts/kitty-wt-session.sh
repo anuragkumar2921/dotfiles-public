@@ -15,6 +15,9 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 kitty_bin="/Applications/kitty.app/Contents/MacOS/kitty"
 dir="${XDG_DATA_HOME:-$HOME/.local/share}/kitty/wt-sessions"
 
+# python_venv, kitty_venv_opt
+source "$(dirname "${BASH_SOURCE[0]}")/python-env.sh"
+
 # Prefer KITTY_LISTEN_ON (set by kitty), else fall back to the newest /tmp/kitty-<pid> socket
 sock="${KITTY_LISTEN_ON:-}"
 if [[ -z "$sock" ]]; then
@@ -24,23 +27,6 @@ fi
 [[ -z "$sock" ]] && {
   echo "kitty-wt-session: no kitty socket" >&2
   exit 1
-}
-
-# Prints the venv path for Python projects; prints nothing for anything else (e.g. Go)
-python_venv() {
-  local p="$1" v=""
-  # In-project venv (uv, python -m venv, poetry with virtualenvs.in-project)
-  if [[ -x "$p/.venv/bin/python" ]]; then
-    printf '%s' "$p/.venv"
-    return 0
-  fi
-  # Poetry-managed venv in poetry's cache dir
-  if [[ -f "$p/pyproject.toml" ]] && grep -q '^\[tool\.poetry' "$p/pyproject.toml" &&
-    command -v poetry >/dev/null 2>&1; then
-    v="$(cd "$p" && poetry env info -p 2>/dev/null | tail -n1 || true)"
-    [[ -n "$v" && -x "$v/bin/python" ]] && printf '%s' "$v"
-  fi
-  return 0
 }
 
 # Physical path (resolves symlinks) so folders compare reliably
@@ -95,12 +81,7 @@ open)
 
   mkdir -p "$dir"
 
-  venv="$(python_venv "$path")"
-  if [[ -n "$venv" ]]; then
-    env_opt="--env \"VIRTUAL_ENV=$venv\""
-  else
-    env_opt="--env VIRTUAL_ENV" # non-Python: make sure no venv leaks in
-  fi
+  env_opt="$(kitty_venv_opt "$path")" # venv for Python projects, none otherwise
 
   # Layout for every worktree session; edit to taste.
   # nvim/claude run inside an interactive zsh; quitting them leaves a shell in that tab.

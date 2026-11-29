@@ -1,6 +1,6 @@
 -- Native sessions, one per folder (replaces persistence.nvim).
 --   save: on exit, if at least one real file is open
---   load: `s` on the dashboard (the only way to restore)
+--   load: <leader>qs (config/keymaps.lua), the only way to restore
 local M = {}
 
 local dir = vim.fn.stdpath("state") .. "/sessions/"
@@ -24,7 +24,7 @@ local function has_real_file()
 end
 
 function M.save()
-  -- An empty exit (dashboard only, scratch buffers) must not overwrite a good session.
+  -- An empty exit (empty start, scratch buffers) must not overwrite a good session.
   if not has_real_file() then
     return
   end

@@ -95,6 +95,7 @@ In a separate kitty split, not `:terminal`, because `:restart` kills Neovim's te
   - Dropped from the original: turning off `paste` (never on, with bracketed paste) and no concealing in json/jsonc/markdown (conceallevel is already 0 without LazyVim; markdown's is set by render-markdown in 7.1).
 - **1.8 Core keymaps**:
   - `J`/`K` in visual mode move the selection.
+  - `j`/`k` move by screen line on wrapped text, and by real line with a count.
   - `<C-d>`/`<C-u>`/`n`/`N` keep the cursor centred.
   - `x` and `<leader>p` (visual) don't overwrite the yank register.
   - `+`/`-` increment and decrement, because `<C-a>` is my tmux prefix.
@@ -128,7 +129,7 @@ In a separate kitty split, not `:terminal`, because `:restart` kills Neovim's te
 
 - **3.1 Kitty navigation**: vim-kitty-navigator. `<C-h/j/k/l>` in normal, visual and insert mode cross Neovim and kitty splits. Its build step copies the kitty kittens into my kitty config.
   - In insert mode, blink's `<C-j>`/`<C-k>` (5.5) act only while the completion menu is open; otherwise they fall back to kitty navigation.
-- **3.2 Snacks**: enable only what I use: picker, terminal, lazygit, dashboard, notifier, words, image, toggles. Animations and smooth scrolling are off.
+- **3.2 Snacks**: enable only what I use: picker, terminal, lazygit, notifier, words, image, toggles. Animations and smooth scrolling are off.
 - **3.3 Picker** (snacks):
   - Files and grep include hidden files.
   - The files and buffers pickers have no preview; buffers open in the ivy layout.
@@ -148,10 +149,10 @@ In a separate kitty split, not `:terminal`, because `:restart` kills Neovim's te
     | `<leader>sd` | Diagnostics |
     | `<leader>sR` | Resume |
     | `<leader>n` | Notification history |
-- **3.4 Dashboard**: my ASCII header, with just `s` "Restore session" and `q` "Quit".
+- **3.4 Dashboard**: none (dropped). Starting with no file shows Neovim's plain start screen; `<leader>qs` restores the session.
   - Sessions are native, with no plugin (persistence.nvim is dropped because `:mksession` covers it).
     - On exit, save a session for the current folder to `stdpath("state")/sessions/`. Skip saving when no real file is open, so an empty exit doesn't overwrite a good session.
-    - Pressing `s` on the dashboard loads that folder's session. That's the only way to restore; there are no other session keymaps.
+    - `<leader>qs` loads that folder's session. That's the only way to restore.
     - The save/load code lives in `utils/session.lua`.
 - **3.5 File explorer**: oil (the `FelipeSharkao/oil.nvim` fork, branch `fix/632`. Upstream PR #769 for issue #632 was still open on 2026-11-28; switch back to `stevearc/oil.nvim` once it merges).
   - Turn off netrw here, now that oil replaces it.
@@ -164,7 +165,7 @@ In a separate kitty split, not `:terminal`, because `:restart` kills Neovim's te
 - **Try it**:
   - `<C-l>` from Neovim lands in the kitty split to the right.
   - `<leader>o`, then rename a file and `:w`.
-  - Open a few files, quit, reopen in the same folder, press `s` on the dashboard.
+  - Open a few files, quit, reopen in the same folder, press `<leader>qs`.
 
 ## 4. Syntax
 
@@ -256,7 +257,7 @@ In a separate kitty split, not `:terminal`, because `:restart` kills Neovim's te
 ## 9. Language extras
 
 - **9.1 Java**: nvim-jdtls started from `after/ftplugin/java.lua`, with organize imports, extract variable/constant, and the java debug/test bundles.
-- **9.2 Python**: venv-selector on `<leader>cv`.
+- **9.2 Python**: no venv-selector (dropped). I activate the virtualenv before opening Neovim (my kitty and worktree workflow does this), and pyright, ruff and debugpy pick it up from the environment.
 - **9.3 LeetCode**: leetcode.nvim in Java, using catppuccin colours for pass/fail. `<leader>l'` runs, `<leader>l<CR>` submits, `<leader>lc` opens the console, `<leader>lh` shows hints.
 - **Try it**: open a Maven project; `:Leet`.
 

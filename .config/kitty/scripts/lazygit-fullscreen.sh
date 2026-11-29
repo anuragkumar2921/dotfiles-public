@@ -2,6 +2,8 @@
 
 export LG_CONFIG_FILE="$HOME/.config/lazygit/config.yaml"
 export PATH="/opt/homebrew/bin:$PATH"
+# Non-interactive zsh skips .zshrc/env.zsh, so lazygit's editor would get the old config
+export NVIM_APPNAME=nvim-native
 
 # Save the current layout of the focused tab
 CURRENT_LAYOUT=$(kitty @ ls | jq -r '.[].tabs[] | select(.is_focused) | .layout')

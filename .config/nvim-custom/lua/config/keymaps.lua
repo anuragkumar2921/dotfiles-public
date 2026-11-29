@@ -28,10 +28,6 @@ keymap.set("n", "<Down>", ":resize -2<CR>", opts)
 keymap.set("n", "<Right>", ":vertical resize +2<CR>", opts)
 keymap.set("n", "<Left>", ":vertical resize -2<CR>", opts)
 
--- Remove the conflicting lazy mapping and set new one (safe deletion)
-pcall(vim.keymap.del, "n", "<leader>l")
-vim.keymap.set("n", "<leader>L", "<cmd>Lazy<cr>", { desc = "Lazy" })
-
 -- Leetcode keymaps
 vim.keymap.set("n", "<leader>l'", ":Leet run<CR>", opts)
 vim.keymap.set("n", "<leader>l<CR>", ":Leet submit<CR>", opts)

@@ -14,6 +14,12 @@ map({ "n", "x" }, "-", "<C-x>", { desc = "Decrement" })
 map("n", "<C-p>", "o<Esc>p", { desc = "Paste on a new line" })
 map({ "i", "x", "n", "s" }, "<C-s>", "<cmd>w<cr><esc>", { desc = "Save file" })
 
+-- ── Move by screen line on wrapped text ──
+-- j/k step through wrapped lines (gj/gk), as in LazyVim; with a count (5j) they
+-- move by real lines, so counted jumps still land right.
+map({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true, desc = "Down" })
+map({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true, desc = "Up" })
+
 -- ── Keep the cursor centred ──
 map("n", "<C-d>", "<C-d>zz", { desc = "Half page down (centred)" })
 map("n", "<C-u>", "<C-u>zz", { desc = "Half page up (centred)" })
@@ -54,6 +60,10 @@ map("n", "<leader>`", "<cmd>e #<cr>", { desc = "Switch to last buffer" })
 -- ── Quit / restart ──
 map("n", "<leader>qq", "<cmd>qa<cr>", { desc = "Quit all" })
 map("n", "ZR", "<cmd>restart<cr>", { desc = "Restart Neovim" })
+-- Saved on exit (utils/session.lua, set up in autocmds.lua); restored only on request.
+map("n", "<leader>qs", function()
+  require("anurag.utils.session").load()
+end, { desc = "Restore session (cwd)" })
 
 -- ── Diagnostics ──
 -- Jump, then show the diagnostic in a float (replaces the deprecated `float = true`).

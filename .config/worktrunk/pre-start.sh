@@ -47,16 +47,12 @@ if upstream="$(git rev-parse --abbrev-ref "$default@{upstream}" 2>/dev/null)" &&
 fi
 
 # ---- 2. Python (poetry) projects only -----------------------------------------------
-if [[ -f pyproject.toml ]] && grep -q '^\[tool\.poetry' pyproject.toml &&
-  command -v poetry >/dev/null 2>&1; then
-  # If pyproject pins an exact python (e.g. python = "3.13.13") that pyenv has, use it.
-  # This never touches the committed .python-version.
-  pin="$(sed -nE 's/^python[[:space:]]*=[[:space:]]*"=?=?([0-9]+\.[0-9]+\.[0-9]+)".*/\1/p' pyproject.toml | head -n1)"
-  py="$HOME/.pyenv/versions/$pin/bin/python"
-  if [[ -n "$pin" && -x "$py" ]]; then
-    poetry env use "$py" || echo "wt pre-start: warning: poetry env use $py failed" >&2
-  fi
-  poetry install || echo "wt pre-start: warning: poetry install failed; run it in the shell tab" >&2
+# Always install here (not only when the venv is missing): the pull above can change
+# poetry.lock. Helpers shared with the kitty session scripts.
+# shellcheck source=../kitty/scripts/python-env.sh
+source "$HOME/.config/kitty/scripts/python-env.sh"
+if is_poetry_project .; then
+  poetry_setup . || echo "wt pre-start: warning: poetry install failed; run it in the shell tab" >&2
 fi
 
 exit 0

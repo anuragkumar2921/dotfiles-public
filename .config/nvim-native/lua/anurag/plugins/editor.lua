@@ -3,13 +3,19 @@
 -- The kitty side is kitty.conf's `kitten pass_keys.py` maps plus remote control
 -- (allow_remote_control + listen_on). The plugin no longer ships kittens, so
 -- there's no build step.
--- Read when the plugin's plugin/ file is sourced, after init.lua finishes.
-vim.g.kitty_navigator_no_mappings = 1
+-- Loaded on the first press (not at startup, see plugins/init.lua), as LazyVim did.
+-- Safe because kitty spots Neovim by its process name, not the plugin's IS_VIM var.
+vim.g.kitty_navigator_no_mappings = 1 -- read when the plugin loads
 
+local kitty_loaded = false
 for key, dir in pairs({ h = "Left", j = "Down", k = "Up", l = "Right" }) do
-  vim.keymap.set({ "n", "x", "i" }, "<C-" .. key .. ">", "<cmd>KittyNavigate" .. dir .. "<cr>", {
-    desc = "Kitty navigate " .. dir:lower(),
-  })
+  vim.keymap.set({ "n", "x", "i" }, "<C-" .. key .. ">", function()
+    if not kitty_loaded then
+      kitty_loaded = true
+      vim.cmd.packadd("vim-kitty-navigator")
+    end
+    vim.cmd("KittyNavigate" .. dir)
+  end, { desc = "Kitty navigate " .. dir:lower() })
 end
 
 -- ── oil ──
@@ -44,20 +50,29 @@ end, { desc = "File explorer (oil)" })
 
 -- ── harpoon ──
 -- A short, per-project list of files to jump between.
-local harpoon = require("harpoon")
-harpoon:setup({
-  settings = { save_on_toggle = true }, -- edits made in the menu are kept when it closes
-})
+-- Set up on the first harpoon key, not at startup (~6 ms with plenary).
+local harpoon_ready = false
+local function harpoon()
+  local h = require("harpoon")
+  if not harpoon_ready then
+    harpoon_ready = true
+    h:setup({
+      settings = { save_on_toggle = true }, -- edits made in the menu are kept when it closes
+    })
+  end
+  return h
+end
 
 vim.keymap.set("n", "<leader>H", function()
-  harpoon:list():add()
+  harpoon():list():add()
 end, { desc = "Harpoon file" })
 vim.keymap.set("n", "<leader>h", function()
-  harpoon.ui:toggle_quick_menu(harpoon:list())
+  local h = harpoon()
+  h.ui:toggle_quick_menu(h:list())
 end, { desc = "Harpoon menu" })
 for i = 1, 9 do
   vim.keymap.set("n", "<leader>" .. i, function()
-    harpoon:list():select(i)
+    harpoon():list():select(i)
   end, { desc = "Harpoon to file " .. i })
 end
 

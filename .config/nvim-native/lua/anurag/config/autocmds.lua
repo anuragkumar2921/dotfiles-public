@@ -142,3 +142,7 @@ vim.api.nvim_set_decoration_provider(search_ns, {
     return false
   end,
 })
+
+-- ── Sessions ──
+-- One per folder, saved on exit; restored with <leader>qs (utils/session.lua).
+require("anurag.utils.session").setup()

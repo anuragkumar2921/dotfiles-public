@@ -158,6 +158,11 @@ on-mode-changed = []
     # See: https://nikitabobko.github.io/AeroSpace/commands#mode
     alt-shift-semicolon = 'mode service'
 
+    # kitty quick-access dropdown running btop (size etc. in kitty/quick-access-terminal.conf).
+    # Starts it on first press, then toggles visibility. Replaces the macOS Services
+    # shortcut, which can't pass a program to run.
+    ctrl-backtick = 'exec-and-forget /Applications/kitty.app/Contents/MacOS/kitten quick-access-terminal /opt/homebrew/bin/btop'
+
 # 'service' binding mode declaration.
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
 [mode.service.binding]

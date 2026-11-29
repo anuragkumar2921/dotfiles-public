@@ -10,26 +10,6 @@ local noisy = {
   ["Judging"] = true,
 }
 
--- Dashboard header: copied byte-for-byte from the original config by a script,
--- leading tabs included (they set its position). It holds Nerd Font glyphs.
--- stylua: ignore
-local header = table.concat({
-  "                                                                                            ",
-  "\t\t\t\t\t                                                                                ",
-  "\t\t\t\t\t       ████ ██████           █████      ██                                ",
-  "\t\t\t\t\t      ███████████             █████                                       Z",
-  "\t\t\t\t\t      █████████ ███████████████████ ███   ███████████         Z    ",
-  "\t\t\t\t\t     █████████  ███    █████████████ █████ ██████████████      z       ",
-  "\t\t\t\t\t    █████████ ██████████ █████████ █████ █████ ████ █████    z         ",
-  "\t\t\t\t\t  ███████████ ███    ███ █████████ █████ █████ ████ █████             ",
-  "\t\t\t\t\t ██████  █████████████████████ ████ █████ █████ ████ ██████            ",
-  "",
-  "\t\t\t\t\t          ",
-}, "\n")
-
--- Sessions: saved on exit, restored with `s` on the dashboard (utils/session.lua).
-require("anurag.utils.session").setup()
-
 require("snacks").setup({
   notifier = {
     filter = function(notif)
@@ -61,21 +41,6 @@ require("snacks").setup({
           ["<S-k>"] = { "preview_scroll_up", mode = { "i", "n" } },
         },
       },
-    },
-  },
-  dashboard = {
-    preset = {
-      header = header,
-      keys = {
-        -- stylua: ignore
-        { icon = "\u{e348} ", key = "s", desc = "Restore Session", action = function() require("anurag.utils.session").load() end },
-        { icon = "\u{f426} ", key = "q", desc = "Quit", action = ":qa" },
-      },
-    },
-    -- Default sections minus "startup", which reads lazy.nvim's stats (not used here).
-    sections = {
-      { section = "header" },
-      { section = "keys", gap = 1, padding = 1 },
     },
   },
   -- Large float; snacks also syncs lazygit's colours with the colorscheme (its default).

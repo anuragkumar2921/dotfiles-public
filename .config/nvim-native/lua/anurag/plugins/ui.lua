@@ -51,7 +51,6 @@ require("lualine").setup({
 	options = {
 		theme = "auto", -- picks up catppuccin's macchiato theme
 		globalstatus = true,
-		disabled_filetypes = { statusline = { "snacks_dashboard" } }, -- no statusline on the dashboard (as in LazyVim)
 		-- No separator glyphs, just spaces (as in the original).
 		component_separators = " ",
 		section_separators = " ",
@@ -111,6 +110,34 @@ vim.api.nvim_create_autocmd({ "RecordingEnter", "RecordingLeave" }, {
 		vim.schedule(function()
 			require("lualine").refresh({ place = { "statusline" } })
 		end)
+	end,
+})
+
+-- No statusline on the start screen (`nn` with no file). It comes back as soon as
+-- I open a file, a picker or oil, or start typing.
+local intro = vim.api.nvim_create_augroup("anurag_intro_statusline", { clear = true })
+vim.api.nvim_create_autocmd("VimEnter", {
+	group = intro,
+	once = true,
+	callback = function()
+		local buf = vim.api.nvim_get_current_buf()
+		local empty = vim.fn.argc() == 0
+			and vim.api.nvim_buf_get_name(buf) == ""
+			and vim.api.nvim_buf_line_count(buf) == 1
+			and vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1] == ""
+		if not empty then
+			return
+		end
+		local laststatus = vim.o.laststatus
+		vim.o.laststatus = 0
+		-- Registered after VimEnter, so the start buffer's own BufEnter doesn't count.
+		vim.api.nvim_create_autocmd({ "BufEnter", "WinNew", "InsertEnter", "TextChanged" }, {
+			group = intro,
+			once = true,
+			callback = function()
+				vim.o.laststatus = laststatus
+			end,
+		})
 	end,
 })
 
