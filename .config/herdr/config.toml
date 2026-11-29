@@ -1,7 +1,7 @@
 onboarding = false
 
 [keys]
-prefix = "ctrl+a"
+prefix = "ctrl+b"
 copy_mode = "prefix+v"
 split_vertical = "prefix+|"
 split_horizontal = "prefix+_"
