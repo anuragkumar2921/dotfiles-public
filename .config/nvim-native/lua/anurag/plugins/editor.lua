@@ -39,7 +39,10 @@ require("oil").setup({
   },
   view_options = { show_hidden = true },
   float = { max_width = 200 }, -- border comes from 'winborder'
-  preview_win = { preview_method = "load" }, -- full load, so previews get highlighting
+  -- Scratch copy, not the real buffer: no FileType, so no LSP/lint/gitsigns on every
+  -- previewed file. Oil starts treesitter itself, so highlighting stays. Whole file
+  -- ("fast_scratch" loads only the visible lines, cutting off J/K scrolling).
+  preview_win = { preview_method = "scratch" },
   -- Renames and moves ask the language server to update imports, then save those files.
   lsp_file_methods = { autosave_changes = true },
 })
@@ -76,24 +79,13 @@ for i = 1, 9 do
   end, { desc = "Harpoon to file " .. i })
 end
 
--- ── flash ──
--- `s` jumps to any visible spot by typing a few letters; `S` selects a treesitter node.
-require("flash").setup({})
-
-vim.keymap.set({ "n", "x", "o" }, "s", function()
-  require("flash").jump()
-end, { desc = "Flash" })
-vim.keymap.set({ "n", "x", "o" }, "S", function()
-  require("flash").treesitter()
-end, { desc = "Flash treesitter" })
-
 -- ── mini.pairs ──
 -- Typing ( [ { " ' ` adds the closing one. Insert mode only (the plugin's default).
 require("mini.pairs").setup()
 
 -- ── mini.surround ──
 -- gsa{motion}{char} adds, gsd{char} deletes, gsr{old}{new} replaces.
--- On gs* rather than the default s*, which is flash.
+-- On gs* rather than the default s*, so `s` keeps its built-in meaning.
 require("mini.surround").setup({
   mappings = {
     add = "gsa",

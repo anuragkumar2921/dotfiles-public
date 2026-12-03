@@ -101,7 +101,7 @@ In a separate kitty split, not `:terminal`, because `:restart` kills Neovim's te
   - `+`/`-` increment and decrement, because `<C-a>` is my tmux prefix.
   - Arrow keys resize windows. `<C-p>` pastes on a new line. `<C-s>` saves.
   - `<Esc>` clears search highlighting. `<Esc><Esc>` leaves terminal mode.
-  - `<leader>w{v,s,o,q,x}` act on windows. `<leader><tab>{n,l,h,<tab>,d}` act on tabs (`d` closes one). `ZR` runs `:restart`.
+  - `<leader>w{v,s,o,q,x}` act on windows. `<leader><tab>{n,l,h,<tab>,d,o}` act on tabs (`d` closes one, `o` closes all others). `ZR` runs `:restart`.
   - `<leader>qq` quits all (`:qa`), as in LazyVim.
   - Diagnostic jumps: `]d [d ]e [e ]w [w`.
   - `<S-h>`, `<S-l>` and `<leader>,` stay unmapped.
@@ -160,7 +160,7 @@ In a separate kitty split, not `:terminal`, because `:restart` kills Neovim's te
   - Columns: permissions, size, mtime.
   - Keys inside oil: `h` goes to the parent, `q` closes, `J`/`K` scroll the preview, `gy`/`gY` copy the absolute/relative path.
   - Renames update imports through the LSP.
-- **3.6 Jumps**: harpoon2 (`<leader>H` add, `<leader>h` menu, `<leader>1-9` jump). flash on `s` / `S`.
+- **3.6 Jumps**: harpoon2 (`<leader>H` add, `<leader>h` menu, `<leader>1-9` jump).
 - **3.7 Terminal**: `<C-_>` toggles a snacks terminal. Use it for quick commands only, since `:restart` kills it.
 - **Try it**:
   - `<C-l>` from Neovim lands in the kitty split to the right.

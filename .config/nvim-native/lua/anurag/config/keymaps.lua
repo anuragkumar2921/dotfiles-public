@@ -52,6 +52,7 @@ map("n", "<leader><tab>l", "<cmd>tabnext<cr>", { desc = "Next tab" })
 map("n", "<leader><tab>h", "<cmd>tabprevious<cr>", { desc = "Previous tab" })
 map("n", "<leader><tab><tab>", "g<tab>", { desc = "Last visited tab" })
 map("n", "<leader><tab>d", "<cmd>tabclose<cr>", { desc = "Close tab" })
+map("n", "<leader><tab>o", "<cmd>tabonly<cr>", { desc = "Close other tabs" })
 
 -- ── Buffers ──
 map("n", "<leader>`", "<cmd>e #<cr>", { desc = "Switch to last buffer" })
@@ -135,12 +136,6 @@ map("x", "<leader>yc", function()
   copy(table.concat({ fence, table.concat(lines, "\n"), "```" }, "\n") .. "\n", "code block " .. path .. range)
   vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "n", false) -- leave visual mode
 end, { desc = "Copy selection as code block" })
-
--- ── LeetCode ──
-map("n", "<leader>l'", "<cmd>Leet run<cr>", { desc = "LeetCode run" })
-map("n", "<leader>l<CR>", "<cmd>Leet submit<cr>", { desc = "LeetCode submit" })
-map("n", "<leader>lc", "<cmd>Leet console<cr>", { desc = "LeetCode console" })
-map("n", "<leader>lh", "<cmd>Leet hints<cr>", { desc = "LeetCode hints" })
 
 -- ── Undo tree ──
 -- Neovim's built-in undotree (an opt package, loaded on first use) instead of

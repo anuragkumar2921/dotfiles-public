@@ -46,66 +46,9 @@ if [[ -z "$sock" ]] || ! "$kitty_bin" @ --to "$sock" ls >/dev/null 2>&1; then
   exit 1
 fi
 
-normalize_path() {
-  local p="$1"
-  if command -v realpath >/dev/null 2>&1; then
-    realpath "$p"
-    return 0
-  fi
-
-  if command -v python3 >/dev/null 2>&1; then
-    python3 - "$p" <<'PY'
-import os
-import sys
-print(os.path.realpath(sys.argv[1]))
-PY
-    return 0
-  fi
-
-  if command -v python >/dev/null 2>&1; then
-    python - "$p" <<'PY'
-import os
-import sys
-print(os.path.realpath(sys.argv[1]))
-PY
-    return 0
-  fi
-
-  printf "%s" "$p"
-}
-
-hash_path() {
-  local p="$1"
-  if command -v shasum >/dev/null 2>&1; then
-    printf "%s" "$p" | shasum -a 256 | awk '{print $1}'
-    return 0
-  fi
-
-  if command -v md5 >/dev/null 2>&1; then
-    printf "%s" "$p" | md5
-    return 0
-  fi
-
-  if command -v python3 >/dev/null 2>&1; then
-    python3 - "$p" <<'PY'
-import hashlib
-import sys
-print(hashlib.sha256(sys.argv[1].encode("utf-8")).hexdigest())
-PY
-    return 0
-  fi
-
-  if command -v python >/dev/null 2>&1; then
-    python - "$p" <<'PY'
-import hashlib
-import sys
-print(hashlib.sha256(sys.argv[1].encode("utf-8")).hexdigest())
-PY
-    return 0
-  fi
-
-  printf "%s" "$p"
-}
+# realpath and shasum ship with macOS
+normalize_path() { realpath "$1"; }
+hash_path() { printf "%s" "$1" | shasum -a 256 | awk '{print $1}'; }
 
 session_exists() {
   local name="$1"

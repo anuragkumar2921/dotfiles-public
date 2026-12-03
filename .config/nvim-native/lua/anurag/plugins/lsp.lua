@@ -57,16 +57,23 @@ vim.lsp.enable({
 --   1148/1246 (92%) ⠇ Loading workspace lua_ls     (✔ when done, gone 2s later)
 -- Its own window rather than ui2's message float: that one keeps the width of the
 -- widest message still shown and left-aligns text, so shorter lines drifted left.
--- Fed by the LspProgress event (`:h LspProgress`). jdtls is skipped (as in the old config).
+-- Fed by the LspProgress event (`:h LspProgress`). jdtls included; its own status echo
+-- is silenced in after/ftplugin/java.lua.
+-- A task shows only once it has run for SHOW_AFTER ms: pyright sends a quick check on
+-- every file open (oil's preview included), which would otherwise flash "✔ pyright".
+local SHOW_AFTER = 100
 local spinner = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" } -- noice's "dots"
-local tasks = {} -- in arrival order: { key, client_id, client, title, message, percentage, done }
+local tasks = {} -- in arrival order: { key, client_id, client, title, message, percentage, done, visible }
 local frame = 1
 local timer = assert(vim.uv.new_timer())
 local ns = vim.api.nvim_create_namespace("anurag_lsp_progress")
 local buf, win
 
 local function render()
-	if #tasks == 0 then
+	local shown = vim.tbl_filter(function(t)
+		return t.visible
+	end, tasks)
+	if #shown == 0 then
 		if win and vim.api.nvim_win_is_valid(win) then
 			vim.api.nvim_win_close(win, true)
 		end
@@ -77,10 +84,10 @@ local function render()
 		buf = vim.api.nvim_create_buf(false, true)
 	end
 	-- Empty lines; each task is right-aligned virtual text, so every line hugs the right edge.
-	vim.api.nvim_buf_set_lines(buf, 0, -1, false, vim.split(("\n"):rep(#tasks - 1), "\n"))
+	vim.api.nvim_buf_set_lines(buf, 0, -1, false, vim.split(("\n"):rep(#shown - 1), "\n"))
 	vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
 	local width = 1
-	for i, task in ipairs(tasks) do
+	for i, task in ipairs(shown) do
 		local chunks = {}
 		if task.message then
 			table.insert(chunks, { task.message .. " " })
@@ -109,7 +116,7 @@ local function render()
 		row = vim.o.lines - vim.o.cmdheight - 1,
 		col = vim.o.columns - 1,
 		width = math.min(width, vim.o.columns - 1),
-		height = #tasks,
+		height = #shown,
 		style = "minimal",
 		border = "none",
 		focusable = false,
@@ -155,7 +162,7 @@ vim.api.nvim_create_autocmd("LspProgress", {
 	callback = function(ev)
 		local client = vim.lsp.get_client_by_id(ev.data.client_id)
 		local value = ev.data.params.value
-		if not client or client.name == "jdtls" or type(value) ~= "table" then
+		if not client or type(value) ~= "table" then
 			return
 		end
 		local key = client.id .. "." .. tostring(ev.data.params.token)
@@ -168,6 +175,12 @@ vim.api.nvim_create_autocmd("LspProgress", {
 		if not task then
 			task = { key = key, client_id = client.id, client = client.name }
 			table.insert(tasks, task)
+			vim.defer_fn(function()
+				if not task.done and vim.tbl_contains(tasks, task) then
+					task.visible = true
+					render()
+				end
+			end, SHOW_AFTER)
 		end
 		-- The title only comes with "begin"; later updates keep it.
 		task.title = value.title or task.title
@@ -175,6 +188,11 @@ vim.api.nvim_create_autocmd("LspProgress", {
 		task.percentage = value.percentage or task.percentage
 		if value.kind == "end" then
 			task.done, task.message, task.percentage = true, nil, nil
+			if not task.visible then -- finished before it was due to show: drop it quietly
+				return remove(function(t)
+					return t == task
+				end)
+			end
 			vim.defer_fn(function()
 				remove(function(t)
 					return t == task

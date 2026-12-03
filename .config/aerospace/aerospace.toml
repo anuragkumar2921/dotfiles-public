@@ -158,10 +158,10 @@ on-mode-changed = []
     # See: https://nikitabobko.github.io/AeroSpace/commands#mode
     alt-shift-semicolon = 'mode service'
 
-    # kitty quick-access dropdown running btop (size etc. in kitty/quick-access-terminal.conf).
-    # Starts it on first press, then toggles visibility. Replaces the macOS Services
-    # shortcut, which can't pass a program to run.
-    ctrl-backtick = 'exec-and-forget /Applications/kitty.app/Contents/MacOS/kitten quick-access-terminal /opt/homebrew/bin/btop'
+    # kitty quick-access dropdowns: ⌃` then a key picks one (see mode.quick below);
+    # ⌃` while a dropdown is in front hides it (quick-toggle.sh).
+    # Replaces the macOS Services shortcut, which can't pass a program to run.
+    ctrl-backtick = 'exec-and-forget "$HOME/.config/aerospace/quick-toggle.sh"'
 
 # 'service' binding mode declaration.
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
@@ -178,6 +178,18 @@ on-mode-changed = []
     alt-shift-j = ['join-with down', 'mode main']
     alt-shift-k = ['join-with up', 'mode main']
     alt-shift-l = ['join-with right', 'mode main']
+
+# 'quick' mode: ⌃` then one key opens a kitty quick-access dropdown, and goes back
+# to the main mode. Each dropdown has its own --instance-group, so they are separate
+# and each key toggles its own one (first press starts it, then shows/hides it).
+# Size etc. in kitty/quick-access-terminal.conf. esc or ⌃` again cancels.
+[mode.quick.binding]
+    b = ['exec-and-forget /Applications/kitty.app/Contents/MacOS/kitten quick-access-terminal --instance-group btop /opt/homebrew/bin/btop', 'mode main']
+    d = ['exec-and-forget /Applications/kitty.app/Contents/MacOS/kitten quick-access-terminal --instance-group docker /opt/homebrew/bin/lazydocker', 'mode main']
+    m = ['exec-and-forget /Applications/kitty.app/Contents/MacOS/kitten quick-access-terminal --instance-group music "$HOME/.cargo/bin/jellyfin-tui"', 'mode main']
+    t = ['exec-and-forget /Applications/kitty.app/Contents/MacOS/kitten quick-access-terminal --instance-group shell', 'mode main']
+    esc = 'mode main'
+    ctrl-backtick = 'mode main'
 
 [[on-window-detected]]
 if.app-id = 'net.kovidgoyal.kitty'

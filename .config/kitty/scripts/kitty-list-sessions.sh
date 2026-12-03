@@ -1,29 +1,14 @@
 #!/usr/bin/env bash
 
-# Shows open kitty sessions in fzf and switches using goto_session
-# Adds a vim-like "mode":
-# - Normal mode (default): j/k move, d closes, enter opens, i enters insert mode, esc quits
-# - Insert mode: type to filter, enter opens, esc returns to normal mode
+# Shows open kitty sessions in fzf and switches to the picked one
+# - type to filter, ctrl-j/k or ctrl-n/p move, enter opens
+# - alt-x closes the session under the cursor (list reloads in place)
+# - esc quits
 
 set -euo pipefail
 
 # kitty keybinds run with a minimal GUI PATH; make sure homebrew is on it
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-
-default_mode="insert"
-
-set_cursor_block() {
-  # DECSCUSR: steady block
-  printf '\e[2 q' >/dev/tty
-}
-
-set_cursor_bar() {
-  # DECSCUSR: steady bar
-  printf '\e[6 q' >/dev/tty
-}
-
-# Always restore cursor on exit (block, matching cursor_shape in kitty.conf)
-trap 'set_cursor_block' EXIT
 
 kitty_bin="/Applications/kitty.app/Contents/MacOS/kitty"
 
@@ -102,7 +87,7 @@ build_menu_lines() {
     return 1
   fi
 
-  # idx<TAB>session_name<TAB>pretty_display ("*" marks the current session)
+  # session_name<TAB>pretty_display ("*" marks the current session)
   printf "%s\n" "$sessions_tsv" | awk -F'\t' -v home="${HOME}" '{
     session_name=$1
     os_focused=$2
@@ -111,164 +96,46 @@ build_menu_lines() {
     if (home != "" && index(path, home) == 1) {
       path = "~" substr(path, length(home) + 1)
     }
-    idx=NR
     current=(os_focused == "true" && tab_focused == "true") ? "*" : " "
-    printf "%d\t%s\t%s %s  %s\n", idx, session_name, current, session_name, path
+    printf "%s\t%s %s  %s\n", session_name, current, session_name, path
   }'
 }
 
-# Set the startup mode
-mode="$default_mode"
-fzf_start_pos=""
-
-while true; do
-  menu_lines="$(build_menu_lines || true)"
-  if [[ -z "${menu_lines:-}" ]]; then
-    echo "No sessions found."
-    exit 1
-  fi
-
-  fzf_out=""
-  fzf_rc=0
-
-  if [[ "$mode" == "normal" ]]; then
-    # Normal mode:
-    # - Search disabled (typing doesn't filter)
-    # - j/k move
-    # - d closes session
-    # - enter opens session
-    # - i enters insert mode
-    # - esc quits
-    # - --no-clear avoids a visible screen "flash"
-    #   - We exit one fzf instance and immediately start another when switching modes
-    #   - Prevents fzf from clearing/restoring the screen on exit
-    set_cursor_block
-    set +e
-    fzf_start_pos_opt=()
-    if [[ -n "${fzf_start_pos:-}" && "$fzf_start_pos" -gt 1 ]]; then
-      fzf_start_action="down"
-      for ((i = 3; i <= fzf_start_pos; i++)); do
-        fzf_start_action+="+down"
-      done
-      # Workaround for older fzf where start:* actions are ignored.
-      # Based on https://github.com/junegunn/fzf/issues/4559
-      fzf_start_pos_opt=(--bind "result:${fzf_start_action}")
-    fi
-    fzf_out="$(
-      printf "%s\n" "$menu_lines" |
-        fzf --height=100% --reverse \
-          --header="Normal: j/k move, d close, enter open, i insert, esc quit" \
-          --prompt="List Open Kitty Sessions > " \
-          --no-multi --disabled \
-          --with-nth=3.. \
-          --expect=enter,d,i,esc \
-          --bind 'j:down,k:up' \
-          --bind 'enter:accept,d:accept,i:accept' \
-          --bind 'esc:abort' \
-          --no-clear \
-          ${fzf_start_pos_opt[@]+"${fzf_start_pos_opt[@]}"}
-
-    )"
-    fzf_rc=$?
-    fzf_start_pos=""
-    set -e
-  else
-    # Insert mode:
-    # - Search enabled (type to filter)
-    # - enter opens session
-    # - esc returns to normal mode
-    # - --no-clear avoids a visible screen "flash"
-    #   - We exit one fzf instance and immediately start another when switching modes
-    #   - Prevents fzf from clearing/restoring the screen on exit
-
-    set_cursor_bar
-    set +e
-    fzf_out="$(
-      printf "%s\n" "$menu_lines" |
-        fzf --height=100% --reverse \
-          --header="Insert: type to filter, enter open, esc normal" \
-          --prompt="List Open Kitty Sessions > " \
-          --no-multi \
-          --with-nth=3.. \
-          --expect=enter,esc \
-          --bind 'enter:accept' \
-          --bind 'esc:abort' \
-          --no-clear
-    )"
-    fzf_rc=$?
-    set -e
-  fi
-
-  # If fzf aborted and gave no output, treat it like "esc"
-  if [[ $fzf_rc -ne 0 && -z "${fzf_out:-}" ]]; then
-    key="esc"
-    sel=""
-  else
-    key="$(printf "%s\n" "$fzf_out" | head -n1)"
-    sel="$(printf "%s\n" "$fzf_out" | sed -n '2p' || true)"
-  fi
-
-  # Selection line is: idx<TAB>session_name<TAB>pretty_display
-  selected_title=""
-  selected_index=""
-  if [[ -n "${sel:-}" ]]; then
-    selected_index="$(printf "%s" "$sel" | awk -F'\t' '{print $1}')"
-    selected_title="$(printf "%s" "$sel" | awk -F'\t' '{print $2}')"
-  fi
-
-  if [[ "$mode" == "insert" && "$key" == "esc" ]]; then
-    mode="normal"
-    continue
-  fi
-
-  if [[ "$mode" == "normal" && "$key" == "esc" ]]; then
-    exit 0
-  fi
-
-  if [[ "$mode" == "normal" && "$key" == "i" ]]; then
-    mode="insert"
-    continue
-  fi
-
-  if [[ -z "${selected_title:-}" ]]; then
-    # Nothing selected (likely esc)
-    if [[ "$mode" == "normal" ]]; then
-      exit 0
-    fi
-    mode="normal"
-    continue
-  fi
-
-  if [[ "$mode" == "normal" && "$key" == "d" ]]; then
-    if [[ "${selected_index:-}" =~ ^[0-9]+$ ]]; then
-      total_lines="$(printf "%s\n" "$menu_lines" | awk 'END{print NR}')"
-      if [[ -n "${total_lines:-}" && "$selected_index" -ge "$total_lines" ]]; then
-        fzf_start_pos=$((selected_index - 1))
-      else
-        fzf_start_pos=$selected_index
-      fi
-      if [[ "$fzf_start_pos" -lt 1 ]]; then
-        fzf_start_pos=1
-      fi
-    fi
-    "$kitty_bin" @ --to "${sock}" action close_session "$selected_title" >/dev/null 2>&1 || true
-    continue
-  fi
-
-  if [[ "$key" == "enter" ]]; then
-    # switch_session.py instead of goto_session: lands on the pane you last
-    # used in that session, even one that belongs to no session
-    "$kitty_bin" @ --to "${sock}" action kitten switch_session.py "$selected_title"
-    exit 0
-  fi
-
-  # Fallback behavior:
-  # - In insert mode, abort returns here -> go back to normal
-  # - In normal mode, unknown key -> exit
-  if [[ "$mode" == "insert" ]]; then
-    mode="normal"
-    continue
-  fi
-
+# fzf's reload(...) re-runs this script with --list after a close
+if [[ "${1:-}" == "--list" ]]; then
+  build_menu_lines || true
   exit 0
-done
+fi
+
+menu_lines="$(build_menu_lines || true)"
+if [[ -z "${menu_lines:-}" ]]; then
+  echo "No sessions found."
+  exit 1
+fi
+
+self="$(printf '%q' "${BASH_SOURCE[0]}")"
+export KITTY_LISTEN_ON="$sock"
+
+# DECSCUSR: bar while typing, restore block on exit (cursor_shape in kitty.conf)
+printf '\e[6 q' >/dev/tty
+trap "printf '\e[2 q' >/dev/tty" EXIT
+
+# Selection line is: session_name<TAB>pretty_display
+sel="$(
+  printf "%s\n" "$menu_lines" |
+    fzf --height=100% --reverse \
+      --header="enter open, alt-x close, esc quit" \
+      --prompt="List Open Kitty Sessions > " \
+      --no-multi \
+      --delimiter='\t' --with-nth=2.. \
+      --bind 'ctrl-j:down,ctrl-k:up,ctrl-n:down,ctrl-p:up' \
+      --bind "alt-x:execute-silent($kitty_bin @ action close_session {1})+reload($self --list)" \
+      --bind 'esc:abort'
+)" || exit 0
+
+selected_title="$(printf "%s" "$sel" | cut -f1)"
+[[ -n "$selected_title" ]] || exit 0
+
+# switch_session.py instead of goto_session: lands on the pane you last
+# used in that session, even one that belongs to no session
+"$kitty_bin" @ --to "${sock}" action kitten switch_session.py "$selected_title"

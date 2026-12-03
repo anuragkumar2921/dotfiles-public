@@ -39,6 +39,12 @@ local config = {
   init_options = {
     bundles = bundles,
   },
+  -- nvim-jdtls echoes every language/status message ("Init...", "Importing Maven...")
+  -- by default; progress shows in the LspProgress float instead (plugins/lsp.lua).
+  -- Its ServiceReady setup still runs: it wraps this handler rather than replacing it.
+  handlers = {
+    ["language/status"] = function() end,
+  },
 }
 
 -- Organize imports on save (5.7).

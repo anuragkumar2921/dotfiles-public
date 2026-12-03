@@ -25,3 +25,4 @@ opt.undofile = true
 -- Custom options from your current config
 opt.guicursor = "" -- Block cursor
 opt.laststatus = 0 -- Hide statusbar entirely
+opt.fillchars:append({ eob = " " }) -- Hide ~ on lines past end of buffer
