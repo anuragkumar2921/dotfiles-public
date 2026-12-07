@@ -52,7 +52,6 @@ vim.lsp.enable({
 	"jsonls",
 	"marksman",
 	"sourcekit", -- from Xcode, not Mason; see after/lsp/sourcekit.lua
-	"jdtls",
 	"rust_analyzer",
 	"vtsls",
 	"tailwindcss",
