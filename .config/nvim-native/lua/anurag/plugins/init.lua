@@ -61,7 +61,7 @@ vim.pack.add({
   -- Navigation
   { src = gh("folke/snacks.nvim") },
   -- Fork with the fix for stevearc/oil.nvim#632; back to upstream once PR #769 merges.
-  { src = gh("FelipeSharkao/oil.nvim"), name = "oil.nvim", version = "fix/632" },
+  { src = gh("FelipeSharkao/oil.nvim"), name = "oil.nvim"},
   { src = gh("nvim-lua/plenary.nvim") }, -- needed by harpoon
   { src = gh("ThePrimeagen/harpoon"), version = "harpoon2" }, -- harpoon2 lives on this branch, not the default one
   -- Editing

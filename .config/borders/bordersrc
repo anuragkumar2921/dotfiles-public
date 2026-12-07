@@ -19,9 +19,10 @@ options=(
   active_color="$cat_lavender"
   inactive_color="$default_inactive_color"
   hidpi=true
-  style=round
-  width=2.0
+  style=square
+  width=1.0
   # blacklist="kitty"
+  whitelist="kitty"
 )
 
 borders "${options[@]}"

@@ -136,8 +136,7 @@
     },
     "oil.nvim": {
       "rev": "f20d42bbccd2c8d979f56ca49fd46b4f657b63e3",
-      "src": "https://github.com/FelipeSharkao/oil.nvim",
-      "version": "'fix/632'"
+      "src": "https://github.com/FelipeSharkao/oil.nvim"
     },
     "plenary.nvim": {
       "rev": "74b06c6c75e4eeb3108ec01852001636d85a932b",

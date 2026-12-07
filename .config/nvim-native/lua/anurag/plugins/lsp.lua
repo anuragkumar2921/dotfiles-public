@@ -19,6 +19,9 @@ require("mason-tool-installer").setup({
 		"css-lsp", -- cssls
 		"json-lsp", -- jsonls
 		"marksman",
+		"rust-analyzer",
+		"bash-language-server",
+		"tailwindcss-language-server",
 		-- Formatters and linters
 		"stylua",
 		"shfmt",
@@ -49,6 +52,11 @@ vim.lsp.enable({
 	"jsonls",
 	"marksman",
 	"sourcekit", -- from Xcode, not Mason; see after/lsp/sourcekit.lua
+	"jdtls",
+	"rust_analyzer",
+	"vtsls",
+	"tailwindcss",
+	"bashls",
 })
 
 -- ── LSP progress ──
